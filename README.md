@@ -1,7 +1,8 @@
 # PingWhip Integration & Documentation
 
-> **Zero-agent heartbeat monitoring and synthetic cron telemetry.**  
-> Monitor scheduled tasks, background workers, and batch pipelines with sub-10ms edge ingestion across 300+ PoPs.
+Zero-agent heartbeat monitoring and synthetic cron telemetry.
+
+Monitor scheduled tasks, background workers, and batch pipelines with sub-10ms edge ingestion across 300+ PoPs.
 
 ---
 
@@ -46,6 +47,8 @@ DURATION=$(($(date +%s%3N) - START_TIME))
 curl -fsS -m 5 "[https://ping.pingwhip.com/ping/$](https://ping.pingwhip.com/ping/$){PING_TOKEN}?duration=${DURATION}"
 ```
 
+*(See [`examples/bash/pingwhip-wrap.sh`](./examples/bash/pingwhip-wrap.sh) and [`examples/python/pingwhip_heartbeat.py`](./examples/python/pingwhip_heartbeat.py) for reusable drop-in wrappers.)*
+
 ### 3. Piping Raw `stderr` Diagnostics
 
 When debugging legacy jobs, pipe error logs directly into the failure ping (up to 4KB stored automatically):
@@ -61,16 +64,16 @@ When debugging legacy jobs, pipe error logs directly into the failure ping (up t
 
 | Method | Endpoint | State | Description |
 | :--- | :--- | :--- | :--- |
-| `GET / POST` | `/ping/:token` | `success` | Acknowledges successful heartbeat. Optional query: `?duration=<ms>` |
-| `GET / POST` | `/ping/:token/start` | `start` | Registers task initialization |
-| `GET / POST` | `/ping/:token/fail` | `fail` | Trips monitor to DOWN immediately. Accepts JSON or raw text error payloads |
-| `POST` | `/api/v1/monitors/:slug/ping` | Dynamic | Programmatic ping via scoped API key (`Bearer pw_live_...`) |
+| `GET` / `POST` | `/ping/:token` | `success` | Acknowledges successful heartbeat. Optional query: `?duration=<ms>` |
+| `GET` / `POST` | `/ping/:token/start` | `start` | Registers task initialization |
+| `GET` / `POST` | `/ping/:token/fail` | `fail` | Trips monitor to `DOWN` immediately. Accepts JSON or raw text error payloads |
+| `POST` | `/api/v1/monitors/:slug/ping` | Dynamic | Programmatic slug-based ping via scoped API key (`Bearer pw_live_...`) |
 
 ---
 
 ## Programmatic API (`/api/v1`)
 
-For containerized microservices and automated deployment pipelines:
+For containerized microservices and automated deployment pipelines using human-readable monitor slugs instead of raw monitor tokens:
 
 ```bash
 curl -X POST "[https://ping.pingwhip.com/api/v1/monitors/nightly-backup/ping](https://ping.pingwhip.com/api/v1/monitors/nightly-backup/ping)" \
@@ -88,10 +91,11 @@ curl -X POST "[https://ping.pingwhip.com/api/v1/monitors/nightly-backup/ping](ht
 ## Alert Dispatch Channels
 
 PingWhip dispatches incident alerts directly through:
+
 * **Email:** Powered by Resend (sent from `notice@alerts.pingwhip.com`)
 * **Slack:** Rich attachments with status banners, run duration, and error mutation diffs
 * **PagerDuty:** Events API v2 with automatic deduplication (`pingwhip-${monitor_id}`)
-* **Custom Webhooks:** Authenticated JSON POST payloads with customizable HTTP headers
+* **Custom Webhooks:** Authenticated JSON `POST` payloads with customizable HTTP headers
 
 ---
 
@@ -101,8 +105,6 @@ PingWhip dispatches incident alerts directly through:
 * **System Status:** [app.pingwhip.com/status](https://app.pingwhip.com/status)
 * **Issues & Feedback:** [GitHub Issues](https://github.com/pingwhip-hq/pingwhip/issues)
 
----
-
 ## License
 
-Examples and documentation are licensed under the [MIT License](LICENSE).
+Examples and documentation are licensed under the MIT License.
